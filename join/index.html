@@ -36,12 +36,12 @@
 
   <section id="ios" class="hidden">
     <div class="step">
-      <div class="step-label">1. Get the beta</div>
+      <div class="step-label" id="testflight-label">1. Get the beta</div>
       <a id="testflight" class="btn primary" href="#">Get VAMOZ on TestFlight</a>
       <p class="hint">Opens TestFlight, Apple's beta app. Install it first if you don't have it.</p>
     </div>
     <div class="step" id="claim-step">
-      <div class="step-label">2. Installed? Come back here</div>
+      <div class="step-label" id="claim-label">2. Installed? Come back here</div>
       <a id="claim" class="btn secondary" href="#">Open VAMOZ</a>
       <p class="hint" id="claim-hint">So your friend gets credit for bringing you in.</p>
     </div>
@@ -61,6 +61,10 @@
   const rawRef = (params.get("ref") || "").toLowerCase();
   const ref = /^[a-z0-9]{6}$/.test(rawRef) ? rawRef : "";
 
+  // A Duo link also carries a friend's mission, through the "Open VAMOZ" button.
+  const rawDuo = (params.get("duo") || "").toLowerCase();
+  const duo = ref && /^[a-f0-9]{20}$/.test(rawDuo) ? rawDuo : "";
+
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const platform = isIOS ? "ios" : (/Android/.test(ua) ? "android" : "other");
@@ -79,8 +83,13 @@
     lead.textContent = "Side quests for real life. Do things, post proof, earn Aura.";
     document.getElementById("testflight").href = testflightUrl;
     if (claimUrl) {
-      document.getElementById("claim").href = claimUrl;
-      if (inviter) document.getElementById("claim-hint").textContent = `So @${inviter} gets credit for bringing you in.`;
+      document.getElementById("claim").href = duo ? `${claimUrl}&duo=${duo}` : claimUrl;
+      if (duo) {
+        document.getElementById("title").textContent = inviter ? `@${inviter} sent you a mission` : "A friend sent you a mission";
+        document.getElementById("testflight-label").textContent = "1. Get the beta (already have VAMOZ? Go to step 2)";
+        document.getElementById("claim-label").textContent = "2. Come back here and tap Open VAMOZ";
+        document.getElementById("claim-hint").textContent = "This opens your mission. Forgot? Tap the link in your messages again.";
+      } else if (inviter) document.getElementById("claim-hint").textContent = `So @${inviter} gets credit for bringing you in.`;
     } else {
       document.getElementById("claim-step").classList.add("hidden");
     }
